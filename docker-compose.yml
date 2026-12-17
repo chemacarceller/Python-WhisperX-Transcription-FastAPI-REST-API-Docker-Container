@@ -1,0 +1,33 @@
+services:
+  whisper-api:
+    build:
+      context: .
+      network: host
+    ports:
+      - "8000:8000"
+    shm_size: '8gb'
+    environment:
+      - HF_TOKEN=${HF_TOKEN}
+      - API_SECRET_KEY=${API_SECRET_KEY}
+      - WHISPER_MODEL=${WHISPER_MODEL:-medium}
+      - WHISPER_COMPUTE=${WHISPER_COMPUTE:-float16}
+      - WHISPER_BATCH_SIZE=${WHISPER_BATCH_SIZE:-4}
+      - HF_HUB_DISABLE_XET=1
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    volumes:
+      - ./models_cache/huggingface:/root/.cache/huggingface
+      - ./models_cache/torch:/root/.cache/torch
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+
