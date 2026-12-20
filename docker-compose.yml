@@ -1,18 +1,35 @@
 services:
   whisper-api:
+    # Image build configuration from the local Dockerfile
     build:
       context: .
+      # Use the host's network during the build to avoid DNS/timeout issues when downloading large packages
       network: host
+
+    # Port mapping: [Port on your machine]:[Port in the container]
     ports:
       - "8000:8000"
+
+    # Shared memory (/dev/shm): vital for PyTorch and multi-model operations on the GPU;
+    # prevents "Bus error" or out-of-memory errors when processing large batches of audio.
     shm_size: '8gb'
+
+    # Environment variables (read from the local .env file or using the default values ​​following ':-')
     environment:
+      # Hugging Face token required to download private/restricted pyannote models (diarization)
       - HF_TOKEN=${HF_TOKEN}
+      # Secret key for protecting your API endpoints
       - API_SECRET_KEY=${API_SECRET_KEY}
+      # Whisper model size (tiny, base, small, medium, large-v3). Default: medium
       - WHISPER_MODEL=${WHISPER_MODEL:-medium}
+      # Numerical precision on GPU (float16 is fast and accurate; int8 saves VRAM). Default: float16
       - WHISPER_COMPUTE=${WHISPER_COMPUTE:-float16}
+      # Batch size for WhisperX. Reduce if you run out of VRAM. Default: 4
       - WHISPER_BATCH_SIZE=${WHISPER_BATCH_SIZE:-4}
+      # Disable the Hugging Face Xet transfer protocol to avoid hangs or download errors in Docker.
       - HF_HUB_DISABLE_XET=1
+
+    # Hardware resource allocation: reserve 1 dedicated NVIDIA GPU for this container
     deploy:
       resources:
         reservations:
@@ -20,14 +37,20 @@ services:
             - driver: nvidia
               count: 1
               capabilities: [gpu]
+
+    # Persistent volumes: store downloaded models on your local disk (./models_cache)
+    # so you don't have to re-download several GB every time you restart or rebuild the container
     volumes:
       - ./models_cache/huggingface:/root/.cache/huggingface
       - ./models_cache/torch:/root/.cache/torch
+
+    # Service health check using curl (pre-installed in the Dockerfile)
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 60s
+      interval: 30s        # Check every 30 seconds
+      timeout: 10s         # Wait a maximum of 10 seconds for a response
+      retries: 3           # Mark as "unhealthy" after 3 consecutive failures
+      start_period: 500s   # Allow a 500-second margin at startup for models to load onto the GPU
+
 
 

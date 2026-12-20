@@ -1,7 +1,23 @@
+# --- Web Framework and ASGI Server ---
+# FastAPI for building the transcription API endpoints
 fastapi==0.115.0
+
+# High-performance ASGI server for running FastAPI (includes uvloop and httptools)
 uvicorn[standard]==0.30.6
+
+# Essential in FastAPI for receiving audio files uploaded via forms (UploadFile / Form)
 python-multipart==0.0.12
+
+# --- Transcription and Diarization Engines ---
+# WhisperX: fast transcription (via faster-whisper) with precise word-level timestamp alignment
 whisperx==3.3.1
+
+# Pyannote Audio: speaker identification and separation (diarization: "Speaker 1", "Speaker 2", etc.)
+# Note: requires a Hugging Face token to download the pre-trained models
 pyannote.audio==3.3.2
+
+# --- Data Processing ---
+# Used internally by WhisperX and Pyannote to structure segments, timestamps, and results into tables
 pandas>=2.0.0
+
 
