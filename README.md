@@ -269,7 +269,7 @@ When migrating to an **NVIDIA DGX Spark (128 GB Unified Memory / Grace Blackwell
 
 
 
-=============================================================================================================
+===========================================================================================
 
 
 # Audio Analyzer AI — Servidor de Transcripción y Diarización de Hablantes
